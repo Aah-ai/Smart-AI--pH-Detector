@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 Smart pH & Bubble Analyzer | AI Assistant</title>
+<style>
+    body { font-family: 'Arial', sans-serif; background:#f0f4f7; margin:0; padding:0; color:#2c3e50; }
+    header { background:#2c3e50; color:white; padding:20px 0; text-align:center; box-shadow:0 3px 6px rgba(0,0,0,0.1);}
+    header h1 { margin:0; font-size:28px; }
+    .container { max-width: 800px; margin:30px auto; background: #fff; padding:25px 30px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+    .step { margin-bottom:25px; }
+    h2 { color:#34495e; margin-bottom:10px; }
+    input[type="file"], button { display:block; margin:10px auto 20px auto; padding:10px 15px; font-size:16px; border-radius:6px; border:1px solid #ccc; cursor:pointer; }
+    canvas { display:block; margin:20px auto; border-radius:6px; }
+    .result-box { text-align:center; padding:20px; border-radius:12px; color:white; font-size:20px; font-weight:bold; margin-top:20px; }
+    .chart-bar { display:flex; height:25px; border-radius:5px; overflow:hidden; margin-top:10px; }
+    .bar { height:100%; }
+    footer { text-align:center; margin:30px 0; color:#888; }
+
+    /* AI Assistant Styles */
+    .ai-container { margin-top: 30px; }
+    .ai-box { max-height:400px; overflow-y:auto; background:#e6e6e6; border-radius:15px; padding:15px; font-size:18px; }
+    .ai-message { margin:8px 0; }
+    .user { text-align:right; color:#2c3e50; }
+    .ai { text-align:left; color:#34495e; font-weight:bold; }
+    .ai-input-container { display:flex; justify-content:space-between; margin-top:10px; }
+    .ai-input { flex:1; padding:12px; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+    .ai-button { padding:12px 18px; border:none; background:#2c3e50; color:white; border-radius:8px; cursor:pointer; margin-left:10px; font-size:16px; }
+
+    /* Language Selector */
+    .lang-select { text-align:center; margin-bottom:20px; }
+    .lang-select button { margin:0 10px; padding:8px 12px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🌈 Smart pH & Bubble Analyzer</h1>
+</header>
+
+<div class="container">
+
+    <!-- Language Selector -->
+    <div class="lang-select">
+        <button id="enBtn">English</button>
+        <button id="arBtn">العربية</button>
+    </div>
+
+    <!-- Step 1: Upload or Capture -->
+    <div class="step" id="step1">
+        <h2 data-en="Step 1: Upload or Capture pH Strip or Bubbles" data-ar="الخطوة 1: تحميل أو تصوير شريط pH أو الفقاعات">Step 1: Upload or Capture pH Strip or Bubbles</h2>
+        <p data-en="Upload a clear photo of your pH strip or bubbles." data-ar="حمّل صورة واضحة لشريط pH أو الفقاعات.">Upload a clear photo of your pH strip or bubbles.</p>
+        <input type="file" id="fileInput" accept="image/*" multiple>
+        <button id="cameraBtn" data-en="Use Camera" data-ar="استخدام الكاميرا">Use Camera</button>
+        <video id="video" width="400" height="200" autoplay style="display:none; border-radius:6px; margin:20px auto;"></video>
+        <canvas id="canvas" width="400" height="200"></canvas>
+    </div>
+
+    <!-- Step 2: Analysis Results -->
+    <div class="step" id="step2">
+        <h2 data-en="Step 2: Analysis Result" data-ar="الخطوة 2: نتيجة التحليل">Step 2: Analysis Result</h2>
+        <div id="resultContainer"></div>
+    </div>
+
+    <!-- Step 3: AI Assistant -->
+    <div class="step ai-container" id="step3">
+        <h2 data-en="Step 3: AI Assistant" data-ar="الخطوة 3: مساعد الذكاء الاصطناعي">Step 3: AI Assistant</h2>
+        <div class="ai-box" id="aiBox"></div>
+        <div class="ai-input-container">
+            <input type="text" id="aiInput" class="ai-input" placeholder="Ask me about pH or the app..." data-ar-placeholder="اسألني عن pH أو التطبيق...">
+            <button id="aiButton" class="ai-button" data-en="Send" data-ar="إرسال">Send</button>
+        </div>
+    </div>
+
+    <!-- Step 4: Notes -->
+    <div class="step" id="step4">
+        <h2 data-en="Step 4: Notes & Future Work" data-ar="الخطوة 4: ملاحظات والعمل المستقبلي">Step 4: Notes & Future Work</h2>
+        <ul data-en="">
+            <li>High-precision pH detection using calibrated reference colors.</li>
+            <li>Corrects for lighting to improve accuracy.</li>
+            <li>Displays date and time for each measurement automatically.</li>
+            <li>Supports both English and Arabic interface.</li>
+            <li>Bubble colors can be analyzed for approximate pH visually.</li>
+        </ul>
+        <ul data-ar="">
+            <li>كشف pH عالي الدقة باستخدام ألوان مرجعية معايرة.</li>
+            <li>تصحيح تأثير الإضاءة لتحسين الدقة.</li>
+            <li>عرض التاريخ والوقت لكل قياس تلقائيًا.</li>
+            <li>يدعم واجهة باللغتين الإنجليزية والعربية.</li>
+            <li>يمكن تحليل ألوان الفقاعات لتقدير pH تقريبًا بصريًا.</li>
+        </ul>
+    </div>
+
+</div>
+
+<footer>🌈 Smart pH & Bubble Analyzer | Educational Demo | 2025</footer>
+
+<script>
+/* --- Language Switching --- */
+let currentLang = 'en';
+const elements = document.querySelectorAll('[data-en]');
+
+document.getElementById('enBtn').addEventListener('click',()=>switchLang('en'));
+document.getElementById('arBtn').addEventListener('click',()=>switchLang('ar'));
+
+function switchLang(lang){
+    currentLang=lang;
+    elements.forEach(el=>{
+        if(lang==='en') el.textContent = el.dataset.en;
+        else el.textContent = el.dataset.ar;
+    });
+    // placeholder for input
+    const aiInput = document.getElementById('aiInput');
+    aiInput.placeholder = (lang==='en')? aiInput.dataset.enPlaceholder || "Ask me about pH or the app..." : aiInput.dataset.arPlaceholder || "اسألني عن pH أو التطبيق...";
+}
+
+/* --- pH Detection with Calibration --- */
+const fileInput = document.getElementById('fileInput');
+const video = document.getElementById('video');
+const cameraBtn = document.getElementById('cameraBtn');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const resultContainer = document.getElementById('resultContainer');
+
+// Example calibrated reference colors for pH strips (RGB)
+const pHCalibration = [
+    {pH:1, rgb:[255,0,0]}, {pH:2, rgb:[255,51,0]}, {pH:3, rgb:[255,102,0]}, {pH:4, rgb:[255,153,51]},
+    {pH:5, rgb:[255,204,102]}, {pH:6, rgb:[255,255,153]}, {pH:7, rgb:[204,255,204]},
+    {pH:8, rgb:[153,255,255]}, {pH:9, rgb:[102,204,255]}, {pH:10, rgb:[51,153,255]},
+    {pH:11, rgb:[0,102,255]}, {pH:12, rgb:[102,0,204]}, {pH:13, rgb:[153,0,255]}, {pH:14, rgb:[204,0,255]}
+];
+
+// Compute Euclidean distance between RGB and calibration
+function getClosestpH(r,g,b){
+    let minDist = Infinity, closest = 7;
+    pHCalibration.forEach(c=>{
+        let dr=r-c.rgb[0], dg=g-c.rgb[1], db=b-c.rgb[2];
+        let dist = Math.sqrt(dr*dr + dg*dg + db*db);
+        if(dist<minDist){ minDist=dist; closest=c.pH; }
+    });
+    return closest;
+}
+
+function analyzeImage(img){
+    // Resize and draw
+    let scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+    let w = img.width * scale;
+    let h = img.height * scale;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+
+    const imageData = ctx.getImageData((canvas.width-w)/2,(canvas.height-h)/2,w,h);
+    const data = imageData.data;
+    let r=0,g=0,b=0,count=0;
+    for(let i=0;i<data.length;i+=4){
+        r+=data[i]; g+=data[i+1]; b+=data[i+2]; count++;
+    }
+    r=Math.round(r/count); g=Math.round(g/count); b=Math.round(b/count);
+
+    // Correct for lighting (simple normalization)
+    let maxRGB = Math.max(r,g,b);
+    r = Math.round(r/maxRGB*255);
+    g = Math.round(g/maxRGB*255);
+    b = Math.round(b/maxRGB*255);
+
+    const pH = getClosestpH(r,g,b);
+    const now = new Date();
+    const dateStr = now.toLocaleString();
+
+    // Display result
+    const div = document.createElement('div');
+    div.className = 'result-box';
+    div.style.background = `linear-gradient(45deg, rgb(${r},${g},${b}), #ffffff)`;
+    div.innerHTML = `<b>${currentLang==='en'? 'pH':'درجة الحموضة'}: ${pH}</b><br>${currentLang==='en'? 'Avg RGB':'متوسط RGB'}: (${r},${g},${b})<br>${dateStr}`;
+    resultContainer.appendChild(div);
+}
+
+/* Handle file upload */
+fileInput.addEventListener('change', function(e){
+    resultContainer.innerHTML='';
+    const files = e.target.files;
+    Array.from(files).forEach(f=>{
+        const img=new Image();
+        img.onload=()=>analyzeImage(img);
+        img.src=URL.createObjectURL(f);
+    });
+});
+
+/* Camera capture */
+cameraBtn.addEventListener('click', ()=>{
+    navigator.mediaDevices.getUserMedia({video:true})
+    .then(stream=>{
+        video.srcObject=stream; video.style.display='block';
+        setTimeout(()=>{ // capture after 3 sec
+            ctx.drawImage(video,0,0,canvas.width,canvas.height);
+            const img = new Image();
+            img.src = canvas.toDataURL('image/png');
+            img.onload=()=>analyzeImage(img);
+            stream.getTracks().forEach(track=>track.stop());
+            video.style.display='none';
+        },3000);
+    }).catch(err=>alert(currentLang==='en'? 'Camera access denied.' : 'تم رفض الوصول للكاميرا.'));
+});
+
+/* --- AI Assistant --- */
+const aiBox=document.getElementById('aiBox');
+const aiInput=document.getElementById('aiInput');
+const aiButton=document.getElementById('aiButton');
+
+const aiResponses=[
+    {q:/ph/i, a:"pH measures how acidic or basic a solution is. 0-6 acidic, 7 neutral, 8-14 basic."},
+    {q:/acidic/i, a:"Acidic solutions have pH < 7 and taste sour."},
+    {q:/basic|alkaline/i, a:"Basic solutions have pH > 7 and feel slippery."},
+    {q:/neutral/i, a:"Neutral solutions have pH 7, like pure water."},
+    {q:/upload|strip/i, a:"Upload a clear photo of your pH strip or use the camera to analyze."},
+    {q:/result|analysis/i, a:"The result shows average RGB and predicted pH using calibrated reference."},
+    {q:/bubble/i, a:"You can also capture colored bubbles; the app estimates approximate pH visually."},
+    {q:/app|use/i, a:"Use this app to analyze pH strips or bubbles. Ensure good lighting and focus."},
+    {q:/.*/, a:"Sorry, I can only answer basic questions about pH, bubbles, or app usage."}
+];
+
+function addAIMessage(sender,text){
+    const msg=document.createElement('div');
+    msg.className=`ai-message ${sender}`;
+    msg.textContent=text;
+    aiBox.appendChild(msg);
+    aiBox.scrollTop=aiBox.scrollHeight;
+}
+
+function aiReply(userText){
+    let response = aiResponses.find(r=>r.q.test(userText));
+    if(!response) response=aiResponses[aiResponses.length-1];
+    addAIMessage('ai', response.a);
+}
+
+aiButton.addEventListener('click', ()=>{
+    const text=aiInput.value.trim();
+    if(!text) return;
+    addAIMessage('user',text);
+    aiInput.value='';
+    setTimeout(()=>aiReply(text),300);
+});
+
+aiInput.addEventListener('keypress', e=>{
+    if(e.key==='Enter') aiButton.click();
+});
+</script>
+
+</body>
+</html>
